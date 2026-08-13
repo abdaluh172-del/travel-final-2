@@ -1,0 +1,33 @@
+# Render Blueprint — يقرأه Render تلقائيًا من جذر المستودع عند إنشاء
+# الخدمة عبر "New > Blueprint" بدل إدخال الإعدادات يدويًا في اللوحة.
+# هذا يزيل الاعتماد الكامل على ضبط حقول Build/Start Command أو إصدار
+# Python يدويًا في الواجهة — كل شيء موثّق هنا داخل الكود ويُراجَع عبر git.
+#
+# ملاحظة: إن كانت الخدمة الحالية عندك أُنشئت يدويًا (New > Web Service)
+# وليس عبر Blueprint، فهذا الملف لن يُستخدم تلقائيًا. في هذه الحالة
+# يجب ضبط نفس هذه القيم يدويًا من: Dashboard → خدمتك → Settings.
+# للتحويل لاستخدام هذا الملف: احذف الخدمة الحالية وأنشئ خدمة جديدة عبر
+# "New > Blueprint" واختر هذا المستودع.
+
+services:
+  - type: web
+    name: travel-ai
+    runtime: python
+    plan: free
+    branch: main
+    rootDir: .
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: AI_PROVIDER
+        value: mock
+      - key: FLIGHT_PROVIDER
+        value: mock
+      - key: ANTHROPIC_API_KEY
+        sync: false  # اختياري - يُطلب إدخاله يدويًا في لوحة Render إن رغبت بذكاء اصطناعي حقيقي
+      - key: FLIGHTAPI_KEY
+        sync: false  # اختياري - لبيانات رحلات حقيقية عبر FlightAPI.io (بديل Amadeus بعد إغلاقه)
